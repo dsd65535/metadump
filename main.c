@@ -422,13 +422,14 @@ int dump_dir(
             return -1;
         }
 
-        fullpath = malloc(strlen(filepath)+ strlen(de->d_name) + 2);
+        fullpath = malloc(strlen(filepath) + strlen(de->d_name) + 2);
         if (fullpath == NULL) {
             fprintf(stderr, "malloc() failed with errno %i for %s\n", errno, filepath);
             return -1;
         }
 
         sprintf(fullpath, "%s/%s", filepath, de->d_name);
+        printf("%s\n", fullpath);
         ret = dump_file(fullpath, treefile, datafile, datafile_pos, false);
         if (ret) {
             return ret;
