@@ -145,14 +145,14 @@ int parse_statx(
 
     if (stx.ret) {
         printf(
-            "\nStatX failed with return code %i and errno %i\n",
+            "StatX failed with return code %i and errno %i\n",
             stx.ret,
             stx._errno
         );
         return 0;
     }
 
-    printf("\nStatX:\n");
+    printf("StatX:\n");
 
     printf(" Size:  \t%u", stx.buff.stx_size);
     check_statx_mask(&stx.buff.stx_mask, STATX_SIZE);
@@ -223,7 +223,7 @@ int parse_ioctl_and_md5(
         return -1;
     }
 
-    printf("\nFS_IOC:\n");
+    printf("FS_IOC:\n");
 
     if (open_errno != NO_ERROR) {
         printf(" Open Error: %i \n", open_errno);
@@ -297,6 +297,7 @@ int parse_ioctl_and_md5(
     }
 
     printf("\n");
+
     printf("MD5 Message Digest: ");
     for (char *byte = md_value; byte != md_value + md_len; byte = byte + 1) {
         printf("%02x", *byte & 0xff);
@@ -322,7 +323,7 @@ int parse_xattr(
         return -1;
     }
 
-    printf("\nExtended Attributes:");
+    printf("Extended Attributes:");
 
     if (length0 < 0) {
         ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
@@ -511,10 +512,14 @@ int main(
         return ret;
     }
 
+    printf("\n");
+
     ret = parse_ioctl_and_md5(datafile);
     if (ret) {
         return ret;
     }
+
+    printf("\n");
 
     ret = parse_xattr(datafile);
     if (ret) {
