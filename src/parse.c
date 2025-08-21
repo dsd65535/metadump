@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <dirent.h>
 #include <errno.h>
 #include <string.h>
@@ -456,36 +457,45 @@ int main(
 
     int version[3];
     int marker;
+    bool top_file;
 
-    if (argc != 4) {
-        fprintf(stderr, "Exactly 3 arguments required\n");
+    if (argc == 2) {
+        top_file = true;
+    } else if (argc == 4) {
+        top_file = false;
+    } else {
+        fprintf(stderr, "Exactly 1 or 3 arguments required\n");
         return -1;
     }
 
-    treefile = fopen(argv[1], "rb");
-    if (treefile == NULL) {
-        fprintf(stderr, "Can't open treefile %s\n", argv[1]);
-        return -1;
+    if (!top_file) {
+        treefile = fopen(argv[1], "rb");
+        if (treefile == NULL) {
+            fprintf(stderr, "Can't open treefile %s\n", argv[1]);
+            return -1;
+        }
+
+        ret = fread(&version, sizeof(version), 1, treefile);
+        if (ret != 1) {
+            print_error("fread", ret);
+            return -1;
+        }
+        ret = compare_versions(version, VERSION);
+        if (ret) {
+            return ret;
+        }
+
+        ret = find_file(treefile, argv[3], &marker);
+        if (ret) {
+            return ret;
+        }
+
+        printf("\n");
+
+        fclose(treefile);
     }
 
-    ret = fread(&version, sizeof(version), 1, treefile);
-    if (ret != 1) {
-        print_error("fread", ret);
-        return -1;
-    }
-    ret = compare_versions(version, VERSION);
-    if (ret) {
-        return ret;
-    }
-
-    ret = find_file(treefile, argv[3], &marker);
-    if (ret) {
-        return ret;
-    }
-
-    fclose(treefile);
-
-    datafile = fopen(argv[2], "rb");
+    datafile = top_file ? fopen(argv[1], "rb") : fopen(argv[2], "rb");
     if (datafile == NULL) {
         fprintf(stderr, "Can't open datafile %s\n", argv[2]);
         return -1;
@@ -501,10 +511,12 @@ int main(
         return ret;
     }
 
-    ret = fseek(datafile, marker - DATA_OFFSET, SEEK_SET);
-    if (ret) {
-        print_error("fseek", ret);
-        return -1;
+    if (!top_file) {
+        ret = fseek(datafile, marker - DATA_OFFSET, SEEK_SET);
+        if (ret) {
+            print_error("fseek", ret);
+            return -1;
+        }
     }
 
     ret = parse_statx(datafile);
