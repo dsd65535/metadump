@@ -450,19 +450,22 @@ int dump_dir(
 
 int main(int argc, char *argv[]) {
     int ret;
-    FILE *treefile = fopen(argv[1], "wb");
-    FILE *datafile = fopen(argv[2], "wb");
+    FILE *treefile;
+    FILE *datafile;
     int datafile_pos = DATA_OFFSET;
-
-    length_buff_llistxattr = 0;
-    length_buff_lgetxattr = 0;
-    buff_llistxattr = malloc(0);
-    buff_lgetxattr = malloc(0);
 
     if (argc != 4) {
         printf("Exactly 3 arguments required\n");
         return -1;
     }
+
+    treefile = fopen(argv[1], "wb");
+    datafile = fopen(argv[2], "wb");
+
+    length_buff_llistxattr = 0;
+    length_buff_lgetxattr = 0;
+    buff_llistxattr = malloc(0);
+    buff_lgetxattr = malloc(0);
 
     ret = fwrite(&VERSION, sizeof(VERSION), 1, treefile);
     if (ret != 1) {
