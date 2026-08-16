@@ -19,10 +19,10 @@ int dev_major;
 int dev_minor;
 struct statx_data stx;
 struct ioctl_data ioc;
-char *buff_llistxattr;
-char *buff_lgetxattr;
 int length_buff_llistxattr;
 int length_buff_lgetxattr;
+char *buff_llistxattr;
+char *buff_lgetxattr;
 
 ssize_t llistxattr(
     const char *path,
@@ -488,22 +488,10 @@ int main(int argc, char *argv[]) {
         goto cleanup1;
     }
 
-    buff_llistxattr = malloc(0);
-    if (buff_llistxattr == NULL) {
-        prev_errno = errno;
-        fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
-        goto cleanup2;
-    }
-
-    buff_lgetxattr = malloc(0);
-    if (buff_lgetxattr == NULL) {
-        prev_errno = errno;
-        fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
-        goto cleanup3;
-    }
-
     length_buff_llistxattr = 0;
     length_buff_lgetxattr = 0;
+    buff_llistxattr = malloc(length_buff_llistxattr);
+    buff_lgetxattr = malloc(length_buff_lgetxattr);
 
     ret = fwrite(&VERSION, sizeof(VERSION), 1, treefile);
     if (ret != 1) {
@@ -515,7 +503,7 @@ int main(int argc, char *argv[]) {
             prev_errno
         );
         ret = -1;
-        goto cleanup4;
+        goto cleanup2;
     }
 
     ret = fwrite(&VERSION, sizeof(VERSION), 1, datafile);
@@ -528,18 +516,16 @@ int main(int argc, char *argv[]) {
             prev_errno
         );
         ret = -1;
-        goto cleanup4;
+        goto cleanup2;
     }
 
-    datafile_pos += sizeof(*&VERSION);
+    datafile_pos += sizeof(VERSION);
 
     ret = dump_file(argv[3], treefile, datafile, &datafile_pos, true);
 
-cleanup4:
-    free(buff_lgetxattr);
-cleanup3:
-    free(buff_llistxattr);
 cleanup2:
+    free(buff_lgetxattr);
+    free(buff_llistxattr);
     fclose(datafile);
 cleanup1:
     fclose(treefile);
