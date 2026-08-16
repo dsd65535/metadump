@@ -13,12 +13,13 @@ void print_error(
     const char *func,
     int ret
 ) {
+    int prev_errno = errno;
     fprintf(
         stderr,
         "%s() failed with return code %i and errno %i\n",
         func,
         ret,
-        errno
+        prev_errno
     );
 }
 
@@ -27,14 +28,16 @@ void print_error(
     char **parent
 ) {
     char *slash_ptr;
+    int prev_errno;
 
     slash_ptr = strpbrk(*full_path, "/");
     if (slash_ptr == NULL) {
         *parent = *full_path;
     } else {
         *parent = malloc(slash_ptr - *full_path + 1);
+        prev_errno = errno;
         if (*parent == NULL) {
-            fprintf(stderr, "malloc() failed with errno %i\n", errno);
+            fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
             return -1;
         }
         memcpy(*parent, *full_path, slash_ptr - *full_path);
@@ -218,7 +221,7 @@ int parse_ioctl_and_md5(
     char md_value[EVP_MAX_MD_SIZE];
     int md_len;
 
-    ret = fread(&open_errno, sizeof(errno), 1, datafile);
+    ret = fread(&open_errno, sizeof(open_errno), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
         return -1;
@@ -312,6 +315,7 @@ int parse_xattr(
     FILE *datafile
 ) {
     int ret;
+    int prev_errno;
     char *buff0;
     char *buff1;
     ssize_t length0;
@@ -362,7 +366,8 @@ int parse_xattr(
 
     buff0 = malloc(length0);
     if (buff0 == NULL) {
-        fprintf(stderr, "malloc() failed with errno %i\n", errno);
+        prev_errno = errno;
+        fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
         return -1;
     }
 
@@ -423,7 +428,8 @@ int parse_xattr(
 
         buff1 = malloc(length1);
         if (buff1 == NULL) {
-            fprintf(stderr, "malloc() failed with errno %i\n", errno);
+            prev_errno = errno;
+            fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
             return -1;
         }
 

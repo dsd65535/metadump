@@ -46,12 +46,13 @@ void print_error(
     const char *func,
     int ret
 ) {
+    int prev_errno = errno;
     fprintf(
         stderr,
         "%s() failed with return code %i and errno %i for %s\n",
         func,
         ret,
-        errno,
+        prev_errno,
         filepath
     );
 }
@@ -92,6 +93,7 @@ int dump_ioctl_and_md5(
     int *datafile_pos
 ) {
     int ret;
+    int prev_errno;
     int fd;
 
     FILE *file;
@@ -104,21 +106,22 @@ int dump_ioctl_and_md5(
     fd = open(filepath, O_RDONLY | O_NONBLOCK | O_LARGEFILE | O_NOFOLLOW);
 
     if (fd < 0) {
-        ret = fwrite(&errno, sizeof(errno), 1, datafile);
+        prev_errno = errno;
+        ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
         if (ret != 1) {
             print_error(filepath, "fwrite", ret);
             return -1;
         }
-        *datafile_pos += sizeof(errno);
+        *datafile_pos += sizeof(prev_errno);
         return 0;
     }
-    ret = fwrite(&NO_ERROR, sizeof(errno), 1, datafile);
+    ret = fwrite(&NO_ERROR, sizeof(prev_errno), 1, datafile);
     if (ret != 1) {
         print_error(filepath, "fwrite", ret);
         close(fd);
         return -1;
     }
-    *datafile_pos += sizeof(errno);
+    *datafile_pos += sizeof(prev_errno);
 
     memset(&ioc, 0x00, sizeof(ioc));
 
@@ -141,10 +144,11 @@ int dump_ioctl_and_md5(
 
     file = fdopen(fd, "r");
     if (!file) {
+        prev_errno = errno;
         fprintf(
             stderr,
             "fdopen() failed with errno %i for %s\n",
-            errno,
+            prev_errno,
             filepath
         );
         close(fd);
@@ -209,6 +213,7 @@ int dump_xattr(
     int *datafile_pos
 ) {
     int ret;
+    int prev_errno;
     ssize_t length_llistxattr;
     ssize_t length_lgetxattr;
 
@@ -222,12 +227,13 @@ int dump_xattr(
     *datafile_pos += sizeof(length_llistxattr);
 
     if (length_llistxattr < 0) {
-        ret = fwrite(&errno, sizeof(errno), 1, datafile);
+        prev_errno = errno;
+        ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
         if (ret != 1) {
             print_error(filepath, "fwrite", ret);
             return -1;
         }
-        *datafile_pos += sizeof(errno);
+        *datafile_pos += sizeof(prev_errno);
     }
     if (length_llistxattr < 1) {
         return 0;
@@ -248,12 +254,13 @@ int dump_xattr(
     *datafile_pos += sizeof(length_llistxattr);
 
     if (length_llistxattr < 0) {
-        ret = fwrite(&errno, sizeof(errno), 1, datafile);
+        prev_errno = errno;
+        ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
         if (ret != 1) {
             print_error(filepath, "fwrite", ret);
             return -1;
         }
-        *datafile_pos += sizeof(errno);
+        *datafile_pos += sizeof(prev_errno);
     }
     if (length_llistxattr < 1) {
         return 0;
@@ -281,12 +288,13 @@ int dump_xattr(
         *datafile_pos += sizeof(length_lgetxattr);
 
         if (length_lgetxattr < 0) {
-            ret = fwrite(&errno, sizeof(errno), 1, datafile);
+            prev_errno = errno;
+            ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
             if (ret != 1) {
                 print_error(filepath, "fwrite", ret);
                 return -1;
             }
-            *datafile_pos += sizeof(errno);
+            *datafile_pos += sizeof(prev_errno);
         }
         if (length_lgetxattr < 1) {
             continue;
@@ -307,12 +315,13 @@ int dump_xattr(
         *datafile_pos += sizeof(length_lgetxattr);
 
         if (length_lgetxattr < 0) {
-            ret = fwrite(&errno, sizeof(errno), 1, datafile);
+            prev_errno = errno;
+            ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
             if (ret != 1) {
                 print_error(filepath, "fwrite", ret);
                 return -1;
             }
-            *datafile_pos += sizeof(errno);
+            *datafile_pos += sizeof(prev_errno);
         }
         if (length_lgetxattr < 1) {
             continue;
@@ -386,6 +395,7 @@ int dump_dir(
     int *datafile_pos
 ) {
     int ret;
+    int prev_errno;
     struct dirent *de;
     DIR *dr;
     char *fullpath;
@@ -398,7 +408,8 @@ int dump_dir(
 
     dr = opendir(filepath);
     if (dr == NULL) {
-        fprintf(stderr, "opendir() failed with errno %i for %s\n", errno, filepath);
+        prev_errno = errno;
+        fprintf(stderr, "opendir() failed with errno %i for %s\n", prev_errno, filepath);
         return -1;
     }
 
@@ -424,7 +435,8 @@ int dump_dir(
 
         fullpath = malloc(strlen(filepath) + strlen(de->d_name) + 2);
         if (fullpath == NULL) {
-            fprintf(stderr, "malloc() failed with errno %i for %s\n", errno, filepath);
+            prev_errno = errno;
+            fprintf(stderr, "malloc() failed with errno %i for %s\n", prev_errno, filepath);
             return -1;
         }
 
@@ -450,6 +462,7 @@ int dump_dir(
 
 int main(int argc, char *argv[]) {
     int ret;
+    int prev_errno;
     FILE *treefile;
     FILE *datafile;
     int datafile_pos = DATA_OFFSET;
@@ -469,21 +482,23 @@ int main(int argc, char *argv[]) {
 
     ret = fwrite(&VERSION, sizeof(VERSION), 1, treefile);
     if (ret != 1) {
+        prev_errno = errno;
         fprintf(
             stderr,
             "fwrite() failed with return code %i and errno %i\n",
             ret,
-            errno
+            prev_errno
         );
         return -1;
     }
     ret = fwrite(&VERSION, sizeof(VERSION), 1, datafile);
     if (ret != 1) {
+        prev_errno = errno;
         fprintf(
             stderr,
             "fwrite() failed with return code %i and errno %i\n",
             ret,
-            errno
+            prev_errno
         );
         return -1;
     }
