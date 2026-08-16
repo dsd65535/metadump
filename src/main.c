@@ -489,8 +489,10 @@ int main(int argc, char *argv[]) {
             ret,
             prev_errno
         );
-        return -1;
+        ret = -1;
+        goto cleanup;
     }
+
     ret = fwrite(&VERSION, sizeof(VERSION), 1, datafile);
     if (ret != 1) {
         prev_errno = errno;
@@ -500,20 +502,20 @@ int main(int argc, char *argv[]) {
             ret,
             prev_errno
         );
-        return -1;
+        ret = -1;
+        goto cleanup;
     }
+
     datafile_pos += sizeof(*&VERSION);
 
     ret = dump_file(argv[3], treefile, datafile, &datafile_pos, true);
-    if (ret) {
-        return ret;
-    }
 
+cleanup:
     fclose(treefile);
     fclose(datafile);
 
     free(buff_llistxattr);
     free(buff_lgetxattr);
 
-    return 0;
+    return ret;
 }
