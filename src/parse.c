@@ -115,9 +115,9 @@ int find_file(
     }
 
     printf("Directory Entry:\n");
-    printf(" Inode: \t%u\n", de.d_ino);
-    printf(" Offset:\t%u\n", de.d_off);
-    printf(" Length:\t%u\n", de.d_reclen);
+    printf(" Inode: \t%lu\n", de.d_ino);
+    printf(" Offset:\t%li\n", de.d_off);
+    printf(" Length:\t%hu\n", de.d_reclen);
     printf(" Type:  \t%u\n", de.d_type);
     printf(" Name:  \t%s\n", de.d_name);
 
