@@ -158,12 +158,12 @@ int parse_statx(
 
     printf("StatX:\n");
 
-    printf(" Size:  \t%u", stx.buff.stx_size);
+    printf(" Size:  \t%llu", stx.buff.stx_size);
     check_statx_mask(&stx.buff.stx_mask, STATX_SIZE);
-    printf(" Blocks:\t%u", stx.buff.stx_blocks);
+    printf(" Blocks:\t%llu", stx.buff.stx_blocks);
     check_statx_mask(&stx.buff.stx_mask, STATX_BLOCKS);
 
-    printf(" Inode: \t%u", stx.buff.stx_ino);
+    printf(" Inode: \t%llu", stx.buff.stx_ino);
     check_statx_mask(&stx.buff.stx_mask, STATX_INO);
     printf(" Links: \t%u", stx.buff.stx_nlink);
     check_statx_mask(&stx.buff.stx_mask, STATX_NLINK);
@@ -177,13 +177,13 @@ int parse_statx(
     printf(" Gid:   \t%u", stx.buff.stx_gid);
     check_statx_mask(&stx.buff.stx_mask, STATX_GID);
 
-    printf(" Access:\t%i.%09u", stx.buff.stx_atime.tv_sec, stx.buff.stx_atime.tv_nsec);
+    printf(" Access:\t%lli.%09u", stx.buff.stx_atime.tv_sec, stx.buff.stx_atime.tv_nsec);
     check_statx_mask(&stx.buff.stx_mask, STATX_ATIME);
-    printf(" Modify:\t%i.%09u", stx.buff.stx_mtime.tv_sec, stx.buff.stx_mtime.tv_nsec);
+    printf(" Modify:\t%lli.%09u", stx.buff.stx_mtime.tv_sec, stx.buff.stx_mtime.tv_nsec);
     check_statx_mask(&stx.buff.stx_mask, STATX_MTIME);
-    printf(" Change:\t%i.%09u", stx.buff.stx_ctime.tv_sec, stx.buff.stx_ctime.tv_nsec);
+    printf(" Change:\t%lli.%09u", stx.buff.stx_ctime.tv_sec, stx.buff.stx_ctime.tv_nsec);
     check_statx_mask(&stx.buff.stx_mask, STATX_CTIME);
-    printf(" Birth: \t%i.%09u", stx.buff.stx_btime.tv_sec, stx.buff.stx_btime.tv_nsec);
+    printf(" Birth: \t%lli.%09u", stx.buff.stx_btime.tv_sec, stx.buff.stx_btime.tv_nsec);
     check_statx_mask(&stx.buff.stx_mask, STATX_BTIME);
 
     printf(" IO Block:\t%u\n", stx.buff.stx_blksize);
