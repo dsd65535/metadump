@@ -241,6 +241,7 @@ int dump_xattr(
     }
 
     if (length_llistxattr > length_buff_llistxattr) {
+        printf("buff_llistxattr: %i -> %i\n", length_buff_llistxattr, length_llistxattr);
         buff_tmp = realloc(buff_llistxattr, length_llistxattr);
         if (buff_tmp == NULL) {
             prev_errno = errno;
@@ -308,6 +309,7 @@ int dump_xattr(
         }
 
         if (length_lgetxattr > length_buff_lgetxattr) {
+            printf("buff_lgetxattr: %i -> %i\n", length_buff_lgetxattr, length_lgetxattr);
             buff_tmp = realloc(buff_lgetxattr, length_lgetxattr);
             if (buff_tmp == NULL) {
                 prev_errno = errno;
@@ -483,7 +485,7 @@ int main(int argc, char *argv[]) {
     ret = -1;
 
     if (argc != 4) {
-        printf("Exactly 3 arguments required\n");
+        fprintf(stderr, "Exactly 3 arguments required\n");
         goto cleanup0;
     }
 
