@@ -216,6 +216,7 @@ int dump_xattr(
     int prev_errno;
     ssize_t length_llistxattr;
     ssize_t length_lgetxattr;
+    char *buff_tmp;
 
     length_llistxattr = llistxattr(filepath, NULL, 0);
 
@@ -239,9 +240,15 @@ int dump_xattr(
         return 0;
     }
 
-    ret = update_buff(length_llistxattr, &length_buff_llistxattr, &buff_llistxattr);
-    if (ret) {
-        return ret;
+    if (length_llistxattr > length_buff_llistxattr) {
+        buff_tmp = realloc(buff_llistxattr, length_llistxattr);
+        if (buff_tmp == NULL) {
+            prev_errno = errno;
+            fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
+            return -1;
+        }
+        buff_llistxattr = buff_tmp;
+        length_buff_llistxattr = length_llistxattr;
     }
 
     length_llistxattr = llistxattr(filepath, buff_llistxattr, length_llistxattr);
@@ -300,9 +307,15 @@ int dump_xattr(
             continue;
         }
 
-        ret = update_buff(length_lgetxattr, &length_buff_lgetxattr, &buff_lgetxattr);
-        if (ret) {
-            return ret;
+        if (length_lgetxattr > length_buff_lgetxattr) {
+            buff_tmp = realloc(buff_lgetxattr, length_lgetxattr);
+            if (buff_tmp == NULL) {
+                prev_errno = errno;
+                fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
+                return -1;
+            }
+            buff_lgetxattr = buff_tmp;
+            length_buff_lgetxattr = length_lgetxattr;
         }
 
         length_lgetxattr = lgetxattr(filepath, name, buff_lgetxattr, length_lgetxattr);

@@ -37,20 +37,3 @@ int compare_versions(int data_version[], const int parser_version[]) {
 
     return 0;
 }
-
-int update_buff(int new_length, int *old_length, char **buff) {
-    int prev_errno;
-    char *buff_tmp;
-
-    if (new_length > *old_length) {
-        buff_tmp = realloc(*buff, new_length);
-        if (buff_tmp == NULL) {
-            prev_errno = errno;
-            fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
-            return -1;
-        }
-        *buff = buff_tmp;
-        *old_length = new_length;
-    }
-    return 0;
-}
