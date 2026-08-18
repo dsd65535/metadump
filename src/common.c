@@ -37,3 +37,26 @@ int compare_versions(int data_version[], const int parser_version[]) {
 
     return EXIT_SUCCESS;
 }
+
+void print_error(const char *func, int ret) {
+    int prev_errno = errno;
+    fprintf(
+        stderr,
+        "%s() failed with return code %i and errno %i\n",
+        func,
+        ret,
+        prev_errno
+    );
+}
+
+void print_error_for_path(const char *filepath, const char *func, int ret) {
+    int prev_errno = errno;
+    fprintf(
+        stderr,
+        "%s() failed with return code %i and errno %i for %s\n",
+        func,
+        ret,
+        prev_errno,
+        filepath
+    );
+}

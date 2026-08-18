@@ -41,22 +41,6 @@ ssize_t lgetxattr(
     return syscall(__NR_lgetxattr, path, name, value, size);
 }
 
-void print_error(
-    const char *filepath,
-    const char *func,
-    int ret
-) {
-    int prev_errno = errno;
-    fprintf(
-        stderr,
-        "%s() failed with return code %i and errno %i for %s\n",
-        func,
-        ret,
-        prev_errno,
-        filepath
-    );
-}
-
 int dump_statx(
     const char *filepath,
     FILE *datafile,
@@ -74,12 +58,12 @@ int dump_statx(
     );
     stx._errno = errno;
     if (stx.ret) {
-        print_error(filepath, "statx", stx.ret);
+        print_error_for_path(filepath, "statx", stx.ret);
     }
 
     ret = fwrite(&stx, sizeof(stx), 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         return EXIT_FAILURE;
     }
     *datafile_pos += sizeof(stx);
@@ -109,7 +93,7 @@ int dump_ioctl_and_md5(
         prev_errno = errno;
         ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
         *datafile_pos += sizeof(prev_errno);
@@ -117,7 +101,7 @@ int dump_ioctl_and_md5(
     }
     ret = fwrite(&NO_ERROR, sizeof(prev_errno), 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         close(fd);
         return EXIT_FAILURE;
     }
@@ -136,7 +120,7 @@ int dump_ioctl_and_md5(
 
     ret = fwrite(&ioc, sizeof(ioc), 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         close(fd);
         return EXIT_FAILURE;
     }
@@ -159,7 +143,7 @@ int dump_ioctl_and_md5(
 
     ret = EVP_DigestInit_ex2(mdctx, EVP_md5(), NULL);
     if (ret != 1) {
-        print_error(filepath, "EVP_DigestInit_ex2", ret);
+        print_error_for_path(filepath, "EVP_DigestInit_ex2", ret);
         EVP_MD_CTX_free(mdctx);
         fclose(file);
         return EXIT_FAILURE;
@@ -169,7 +153,7 @@ int dump_ioctl_and_md5(
     while (bytes > 0) {
         ret = EVP_DigestUpdate(mdctx, buff, bytes);
         if (ret != 1) {
-            print_error(filepath, "EVP_DigestUpdate", ret);
+            print_error_for_path(filepath, "EVP_DigestUpdate", ret);
             EVP_MD_CTX_free(mdctx);
             fclose(file);
             return EXIT_FAILURE;
@@ -179,7 +163,7 @@ int dump_ioctl_and_md5(
 
     ret = EVP_DigestFinal_ex(mdctx, md_value, &md_len);
     if (ret != 1) {
-        print_error(filepath, "EVP_DigestFinal_ex", ret);
+        print_error_for_path(filepath, "EVP_DigestFinal_ex", ret);
         EVP_MD_CTX_free(mdctx);
         fclose(file);
         return EXIT_FAILURE;
@@ -187,7 +171,7 @@ int dump_ioctl_and_md5(
 
     ret = fwrite(&md_len, sizeof(md_len), 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         fclose(file);
         return EXIT_FAILURE;
     }
@@ -195,7 +179,7 @@ int dump_ioctl_and_md5(
 
     ret = fwrite(md_value, md_len, 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         fclose(file);
         return EXIT_FAILURE;
     }
@@ -222,7 +206,7 @@ int dump_xattr(
 
     ret = fwrite(&length_llistxattr, sizeof(length_llistxattr), 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         return EXIT_FAILURE;
     }
     *datafile_pos += sizeof(length_llistxattr);
@@ -231,7 +215,7 @@ int dump_xattr(
         prev_errno = errno;
         ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
         *datafile_pos += sizeof(prev_errno);
@@ -256,7 +240,7 @@ int dump_xattr(
 
     ret = fwrite(&length_llistxattr, sizeof(length_llistxattr), 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         return EXIT_FAILURE;
     }
     *datafile_pos += sizeof(length_llistxattr);
@@ -265,7 +249,7 @@ int dump_xattr(
         prev_errno = errno;
         ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
         *datafile_pos += sizeof(prev_errno);
@@ -276,7 +260,7 @@ int dump_xattr(
 
     ret = fwrite(buff_llistxattr, length_llistxattr, 1, datafile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         return EXIT_FAILURE;
     }
     *datafile_pos += length_llistxattr;
@@ -290,7 +274,7 @@ int dump_xattr(
 
         ret = fwrite(&length_lgetxattr, sizeof(length_lgetxattr), 1, datafile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
         *datafile_pos += sizeof(length_lgetxattr);
@@ -299,7 +283,7 @@ int dump_xattr(
             prev_errno = errno;
             ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
             if (ret != 1) {
-                print_error(filepath, "fwrite", ret);
+                print_error_for_path(filepath, "fwrite", ret);
                 return EXIT_FAILURE;
             }
             *datafile_pos += sizeof(prev_errno);
@@ -324,7 +308,7 @@ int dump_xattr(
 
         ret = fwrite(&length_lgetxattr, sizeof(length_lgetxattr), 1, datafile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
         *datafile_pos += sizeof(length_lgetxattr);
@@ -333,7 +317,7 @@ int dump_xattr(
             prev_errno = errno;
             ret = fwrite(&prev_errno, sizeof(prev_errno), 1, datafile);
             if (ret != 1) {
-                print_error(filepath, "fwrite", ret);
+                print_error_for_path(filepath, "fwrite", ret);
                 return EXIT_FAILURE;
             }
             *datafile_pos += sizeof(prev_errno);
@@ -344,7 +328,7 @@ int dump_xattr(
 
         ret = fwrite(buff_lgetxattr, length_lgetxattr, 1, datafile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
         *datafile_pos += length_lgetxattr;
@@ -417,7 +401,7 @@ int dump_dir(
 
     ret = fwrite(&MARKER_START, sizeof(MARKER_START), 1, treefile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         return EXIT_FAILURE;
     }
 
@@ -438,13 +422,13 @@ int dump_dir(
 
         ret = fwrite(datafile_pos, sizeof(*datafile_pos), 1, treefile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
 
         ret = fwrite(de, sizeof(*de), 1, treefile);
         if (ret != 1) {
-            print_error(filepath, "fwrite", ret);
+            print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
 
@@ -468,7 +452,7 @@ int dump_dir(
 
     ret = fwrite(&MARKER_END, sizeof(MARKER_END), 1, treefile);
     if (ret != 1) {
-        print_error(filepath, "fwrite", ret);
+        print_error_for_path(filepath, "fwrite", ret);
         return EXIT_FAILURE;
     }
 

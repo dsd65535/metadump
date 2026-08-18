@@ -9,20 +9,6 @@
 #include <string.h>
 #include <openssl/evp.h>
 
-void print_error(
-    const char *func,
-    int ret
-) {
-    int prev_errno = errno;
-    fprintf(
-        stderr,
-        "%s() failed with return code %i and errno %i\n",
-        func,
-        ret,
-        prev_errno
-    );
-}
-
  int pop_parent(
     char **full_path,
     char **parent
