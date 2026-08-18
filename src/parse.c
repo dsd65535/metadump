@@ -38,14 +38,14 @@ void print_error(
         prev_errno = errno;
         if (*parent == NULL) {
             fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
-            return -1;
+            return EXIT_FAILURE;
         }
         memcpy(*parent, *full_path, slash_ptr - *full_path);
         (*parent)[slash_ptr - *full_path] = '\0';
         *full_path = slash_ptr + 1;
     }
 
-    return 0;
+    return EXIT_SUCCESS;
  }
 
 int find_file(
@@ -71,12 +71,12 @@ int find_file(
         if (ret == 0) {
             fprintf(stderr, "File not found!\n");
             free(target);
-            return -1;
+            return EXIT_FAILURE;
         }
         if (ret != sizeof(*marker)) {
             print_error("fread", ret);
             free(target);
-            return -1;
+            return EXIT_FAILURE;
         }
 
         if (*marker == MARKER_START) {
@@ -92,7 +92,7 @@ int find_file(
         if (ret != 1) {
             print_error("fread", ret);
             free(target);
-            return -1;
+            return EXIT_FAILURE;
         }
 
         if (level > target_level) {
@@ -101,7 +101,7 @@ int find_file(
         if (level < target_level) {
             fprintf(stderr, "File not found!\n");
             free(target);
-            return -1;
+            return EXIT_FAILURE;
         }
 
         ret = strcmp(target, de.d_name);
@@ -125,7 +125,7 @@ int find_file(
     printf(" Type:  \t%u\n", de.d_type);
     printf(" Name:  \t%s\n", de.d_name);
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 void check_statx_mask(
@@ -148,7 +148,7 @@ int parse_statx(
     ret = fread(&stx, sizeof(stx), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if (stx.ret) {
@@ -157,7 +157,7 @@ int parse_statx(
             stx.ret,
             stx._errno
         );
-        return 0;
+        return EXIT_SUCCESS;
     }
 
     printf("StatX:\n");
@@ -212,7 +212,7 @@ int parse_statx(
     }
     printf("\n");
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 int parse_ioctl_and_md5(
@@ -228,20 +228,20 @@ int parse_ioctl_and_md5(
     ret = fread(&open_errno, sizeof(open_errno), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     printf("FS_IOC:\n");
 
     if (open_errno != NO_ERROR) {
         printf(" Open Error: %i \n", open_errno);
-        return 0;
+        return EXIT_SUCCESS;
     }
 
     ret = fread(&ioc, sizeof(ioc), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if (ioc.flags_ret) {
@@ -290,18 +290,18 @@ int parse_ioctl_and_md5(
     ret = fread(&md_len, sizeof(md_len), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if (md_len > EVP_MAX_MD_SIZE) {
         printf("md_len too large\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     ret = fread(md_value, md_len, 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     printf("\n");
@@ -312,7 +312,7 @@ int parse_ioctl_and_md5(
     }
     printf("\n");
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 int parse_xattr(
@@ -329,7 +329,7 @@ int parse_xattr(
     ret = fread(&length0, sizeof(length0), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     printf("Extended Attributes:");
@@ -338,47 +338,47 @@ int parse_xattr(
         ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            return -1;
+            return EXIT_FAILURE;
         }
         printf(" failed with return code %li and errno %i\n", length0, errno_out);
-        return 0;
+        return EXIT_SUCCESS;
     }
     if (length0 < 1) {
         printf("\n");
-        return 0;
+        return EXIT_SUCCESS;
     }
 
     ret = fread(&length0, sizeof(length0), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if (length0 < 0) {
         ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            return -1;
+            return EXIT_FAILURE;
         }
         printf(" failed with return code %li and errno %i\n", length0, errno_out);
-        return 0;
+        return EXIT_SUCCESS;
     }
     if (length0 < 1) {
         printf("\n");
-        return 0;
+        return EXIT_SUCCESS;
     }
 
     buff0 = malloc(length0);
     if (buff0 == NULL) {
         prev_errno = errno;
         fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     ret = fread(buff0, length0, 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        ret = -1;
+        ret = EXIT_FAILURE;
         goto cleanup;
     }
 
@@ -392,7 +392,7 @@ int parse_xattr(
         ret = fread(&length1, sizeof(length1), 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            ret = -1;
+            ret = EXIT_FAILURE;
             goto cleanup;
         }
 
@@ -402,7 +402,7 @@ int parse_xattr(
             ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
             if (ret != 1) {
                 print_error("fread", ret);
-                ret = -1;
+                ret = EXIT_FAILURE;
                 goto cleanup;
             }
             printf("failed with return code %li and errno %i\n", length1, errno_out);
@@ -416,7 +416,7 @@ int parse_xattr(
         ret = fread(&length1, sizeof(length1), 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            ret = -1;
+            ret = EXIT_FAILURE;
             goto cleanup;
         }
 
@@ -424,7 +424,7 @@ int parse_xattr(
             ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
             if (ret != 1) {
                 print_error("fread", ret);
-                ret = -1;
+                ret = EXIT_FAILURE;
                 goto cleanup;
             }
             printf("failed with return code %li and errno %i\n", length1, errno_out);
@@ -439,14 +439,14 @@ int parse_xattr(
         if (buff1 == NULL) {
             prev_errno = errno;
             fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
-            ret = -1;
+            ret = EXIT_FAILURE;
             goto cleanup;
         }
 
         ret = fread(buff1, length1, 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            ret = -1;
+            ret = EXIT_FAILURE;
             free(buff1);
             goto cleanup;
         }
@@ -460,7 +460,7 @@ int parse_xattr(
         free(buff1);
     }
 
-    ret = 0;
+    return EXIT_SUCCESS;
 cleanup:
     free(buff0);
     return ret;
@@ -484,20 +484,20 @@ int main(
         top_file = false;
     } else {
         fprintf(stderr, "Exactly 1 or 3 arguments required\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if (!top_file) {
         treefile = fopen(argv[1], "rb");
         if (treefile == NULL) {
             fprintf(stderr, "Can't open treefile %s\n", argv[1]);
-            return -1;
+            return EXIT_FAILURE;
         }
 
         ret = fread(&version, sizeof(version), 1, treefile);
         if (ret != 1) {
             print_error("fread", ret);
-            return -1;
+            return EXIT_FAILURE;
         }
         ret = compare_versions(version, VERSION);
         if (ret) {
@@ -517,13 +517,13 @@ int main(
     datafile = top_file ? fopen(argv[1], "rb") : fopen(argv[2], "rb");
     if (datafile == NULL) {
         fprintf(stderr, "Can't open datafile %s\n", argv[2]);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     ret = fread(&version, sizeof(version), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
     ret = compare_versions(version, VERSION);
     if (ret) {
@@ -534,7 +534,7 @@ int main(
         ret = fseek(datafile, marker - DATA_OFFSET, SEEK_SET);
         if (ret) {
             print_error("fseek", ret);
-            return -1;
+            return EXIT_FAILURE;
         }
     }
 
@@ -559,5 +559,5 @@ int main(
 
     fclose(datafile);
 
-    return 0;
+    return EXIT_SUCCESS;
 }

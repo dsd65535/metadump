@@ -13,27 +13,27 @@ int compare_versions(int data_version[], const int parser_version[]) {
 
     if (data_version[0] != parser_version[0]) {
         printf("Major version mismatch\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     if (data_version[0] == 0) {
         if (data_version[1] != parser_version[1]) {
             printf("Minor version mismatch\n");
-            return -1;
+            return EXIT_FAILURE;
         }
     } else {
         if (data_version[1] > parser_version[1]) {
             printf("Minor version outdated\n");
-            return -1;
+            return EXIT_FAILURE;
         }
     }
 
     if (data_version[1] == parser_version[1]) {
         if (data_version[2] > parser_version[2]) {
             printf("Patch version outdated\n");
-            return -1;
+            return EXIT_FAILURE;
         }
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }

@@ -30,19 +30,19 @@ int main(int argc, char *argv[]) {
 
     if (argc != 2) {
         fprintf(stderr, "Exactly 1 argument required\n");
-        return -1;
+        return EXIT_FAILURE;
     }
 
     treefile = fopen(argv[1], "rb");
     if (treefile == NULL) {
         fprintf(stderr, "Can't open treefile %s\n", argv[1]);
-        return -1;
+        return EXIT_FAILURE;
     }
 
     ret = fread(&version, sizeof(version), 1, treefile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        return EXIT_FAILURE;
     }
     ret = compare_versions(version, VERSION);
     if (ret) {
@@ -57,7 +57,7 @@ int main(int argc, char *argv[]) {
         }
         if (ret != sizeof(marker_or_datafile_pos)) {
             print_error("fread", ret);
-            return -1;
+            return EXIT_FAILURE;
         }
 
         if (marker_or_datafile_pos == MARKER_START) {
@@ -72,7 +72,7 @@ int main(int argc, char *argv[]) {
         ret = fread(&de, sizeof(de), 1, treefile);
         if (ret != 1) {
             print_error("fread", ret);
-            return -1;
+            return EXIT_FAILURE;
         }
 
         for (int idx = 0; idx < level; idx++) {
@@ -83,5 +83,5 @@ int main(int argc, char *argv[]) {
 
     fclose(treefile);
 
-    return 0;
+    return EXIT_SUCCESS;
 }
