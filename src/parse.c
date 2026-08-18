@@ -43,7 +43,7 @@ void print_error(
         memcpy(*parent, *full_path, slash_ptr - *full_path);
         (*parent)[slash_ptr - *full_path] = '\0';
         *full_path = slash_ptr + 1;
-    };
+    }
 
     return 0;
  }

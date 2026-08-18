@@ -245,7 +245,7 @@ int dump_xattr(
         buff_tmp = realloc(buff_llistxattr, length_llistxattr);
         if (buff_tmp == NULL) {
             prev_errno = errno;
-            fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
+            fprintf(stderr, "realloc() failed with errno %i\n", prev_errno);
             return -1;
         }
         buff_llistxattr = buff_tmp;
@@ -313,7 +313,7 @@ int dump_xattr(
             buff_tmp = realloc(buff_lgetxattr, length_lgetxattr);
             if (buff_tmp == NULL) {
                 prev_errno = errno;
-                fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
+                fprintf(stderr, "realloc() failed with errno %i\n", prev_errno);
                 return -1;
             }
             buff_lgetxattr = buff_tmp;
