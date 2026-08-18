@@ -60,3 +60,24 @@ void print_error_for_path(const char *filepath, const char *func, int ret) {
         filepath
     );
 }
+
+void print_error_no_ret(const char *func) {
+    int prev_errno = errno;
+    fprintf(
+        stderr,
+        "%s() failed with errno %i\n",
+        func,
+        prev_errno
+    );
+}
+
+void print_error_no_ret_for_path(const char *filepath, const char *func) {
+    int prev_errno = errno;
+    fprintf(
+        stderr,
+        "%s() failed with errno %i for %s\n",
+        func,
+        prev_errno,
+        filepath
+    );
+}

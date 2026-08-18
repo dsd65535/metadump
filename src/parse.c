@@ -14,16 +14,14 @@
     char **parent
 ) {
     char *slash_ptr;
-    int prev_errno;
 
     slash_ptr = strpbrk(*full_path, "/");
     if (slash_ptr == NULL) {
         *parent = *full_path;
     } else {
         *parent = malloc(slash_ptr - *full_path + 1);
-        prev_errno = errno;
         if (*parent == NULL) {
-            fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
+            print_error_no_ret("malloc");
             return EXIT_FAILURE;
         }
         memcpy(*parent, *full_path, slash_ptr - *full_path);
@@ -305,7 +303,6 @@ int parse_xattr(
     FILE *datafile
 ) {
     int ret;
-    int prev_errno;
     char *buff0;
     char *buff1;
     ssize_t length0;
@@ -356,8 +353,7 @@ int parse_xattr(
 
     buff0 = malloc(length0);
     if (buff0 == NULL) {
-        prev_errno = errno;
-        fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
+        print_error_no_ret("malloc");
         return EXIT_FAILURE;
     }
 
@@ -423,8 +419,7 @@ int parse_xattr(
 
         buff1 = malloc(length1);
         if (buff1 == NULL) {
-            prev_errno = errno;
-            fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
+            print_error_no_ret("malloc");
             ret = EXIT_FAILURE;
             goto cleanup;
         }

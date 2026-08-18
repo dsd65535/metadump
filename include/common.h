@@ -39,7 +39,8 @@ struct ioctl_data {
 int compare_versions(int data_version[], const int parser_version[]);
 
 void print_error(const char *func, int ret);
-
 void print_error_for_path(const char *filepath, const char *func, int ret);
+void print_error_no_ret(const char *func);
+void print_error_no_ret_for_path(const char *filepath, const char *func);
 
 #endif /* METADUMP_COMMON_H */
