@@ -129,7 +129,7 @@ int find_file(
 }
 
 void check_statx_mask(
-    int *stx_mask,
+    unsigned int *stx_mask,
     int location
 ) {
     if (*stx_mask & location) {
@@ -195,7 +195,7 @@ int parse_statx(
     printf(" Rdev:  \t%02x:%02x\n", stx.buff.stx_rdev_major, stx.buff.stx_rdev_minor);
 
     printf(" Flags:  \t");
-    for (int idx = 0; idx < 8 * sizeof(stx.buff.stx_attributes_mask); idx++) {
+    for (long unsigned int idx = 0; idx < 8 * sizeof(stx.buff.stx_attributes_mask); idx++) {
         if (stx.buff.stx_attributes_mask & (1 << idx)) {
             if (stx.buff.stx_attributes & (1 << idx)) {
                 printf("+");
@@ -252,7 +252,7 @@ int parse_ioctl_and_md5(
         );
     } else {
         printf(" GETFLAGS:\t");
-        for (int idx = 0; idx < 8 * sizeof(ioc.flags_buff); idx++) {
+        for (long unsigned int idx = 0; idx < 8 * sizeof(ioc.flags_buff); idx++) {
             if (ioc.flags_buff & (1 << idx)) {
                 printf("+");
             } else {
@@ -269,7 +269,7 @@ int parse_ioctl_and_md5(
             ioc.version_errno
         );
     } else {
-        printf(" GETVERSION:\t%u\n", ioc.version_buff);
+        printf(" GETVERSION:\t%lu\n", ioc.version_buff);
     }
 
     if (ioc.xattr_ret) {
@@ -340,7 +340,7 @@ int parse_xattr(
             print_error("fread", ret);
             return -1;
         }
-        printf(" failed with return code %i and errno %i\n", length0, errno_out);
+        printf(" failed with return code %li and errno %i\n", length0, errno_out);
         return 0;
     }
     if (length0 < 1) {
@@ -360,7 +360,7 @@ int parse_xattr(
             print_error("fread", ret);
             return -1;
         }
-        printf(" failed with return code %i and errno %i\n", length0, errno_out);
+        printf(" failed with return code %li and errno %i\n", length0, errno_out);
         return 0;
     }
     if (length0 < 1) {
@@ -405,7 +405,7 @@ int parse_xattr(
                 ret = -1;
                 goto cleanup;
             }
-            printf("failed with return code %i and errno %i\n", length1, errno_out);
+            printf("failed with return code %li and errno %i\n", length1, errno_out);
             continue;
         }
         if (length1 < 1) {
@@ -427,7 +427,7 @@ int parse_xattr(
                 ret = -1;
                 goto cleanup;
             }
-            printf("failed with return code %i and errno %i\n", length1, errno_out);
+            printf("failed with return code %li and errno %i\n", length1, errno_out);
             continue;
         }
         if (length1 < 1) {

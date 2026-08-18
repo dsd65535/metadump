@@ -15,12 +15,12 @@
 #include <sys/syscall.h>
 #include <openssl/evp.h>
 
-int dev_major;
-int dev_minor;
+unsigned int dev_major;
+unsigned int dev_minor;
 struct statx_data stx;
 struct ioctl_data ioc;
-int length_buff_llistxattr;
-int length_buff_lgetxattr;
+ssize_t length_buff_llistxattr;
+ssize_t length_buff_lgetxattr;
 char *buff_llistxattr;
 char *buff_lgetxattr;
 
@@ -241,7 +241,7 @@ int dump_xattr(
     }
 
     if (length_llistxattr > length_buff_llistxattr) {
-        printf("buff_llistxattr: %i -> %i\n", length_buff_llistxattr, length_llistxattr);
+        printf("buff_llistxattr: %li -> %li\n", length_buff_llistxattr, length_llistxattr);
         buff_tmp = realloc(buff_llistxattr, length_llistxattr);
         if (buff_tmp == NULL) {
             prev_errno = errno;
@@ -309,7 +309,7 @@ int dump_xattr(
         }
 
         if (length_lgetxattr > length_buff_lgetxattr) {
-            printf("buff_lgetxattr: %i -> %i\n", length_buff_lgetxattr, length_lgetxattr);
+            printf("buff_lgetxattr: %li -> %li\n", length_buff_lgetxattr, length_lgetxattr);
             buff_tmp = realloc(buff_lgetxattr, length_lgetxattr);
             if (buff_tmp == NULL) {
                 prev_errno = errno;

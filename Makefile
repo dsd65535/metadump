@@ -9,6 +9,7 @@ BIN_DIR := bin
 
 LDLIBS += -lcrypto
 CFLAGS += -I$(INCLUDE_DIR)
+CFLAGS += -Wall -Wextra -Wpedantic
 
 all: $(BIN_DIR)/metadump $(BIN_DIR)/parse $(BIN_DIR)/draw_tree
 
