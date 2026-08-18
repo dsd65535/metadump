@@ -70,10 +70,12 @@ int find_file(
         ret = fread(marker, 1, sizeof(*marker), treefile);
         if (ret == 0) {
             fprintf(stderr, "File not found!\n");
+            free(target);
             return -1;
         }
         if (ret != sizeof(*marker)) {
             print_error("fread", ret);
+            free(target);
             return -1;
         }
 
@@ -89,6 +91,7 @@ int find_file(
         ret = fread(&de, sizeof(de), 1, treefile);
         if (ret != 1) {
             print_error("fread", ret);
+            free(target);
             return -1;
         }
 
@@ -97,6 +100,7 @@ int find_file(
         }
         if (level < target_level) {
             fprintf(stderr, "File not found!\n");
+            free(target);
             return -1;
         }
 
@@ -374,7 +378,8 @@ int parse_xattr(
     ret = fread(buff0, length0, 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
-        return -1;
+        ret = -1;
+        goto cleanup;
     }
 
     printf("\n");
@@ -387,7 +392,8 @@ int parse_xattr(
         ret = fread(&length1, sizeof(length1), 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            return -1;
+            ret = -1;
+            goto cleanup;
         }
 
         printf(" %s: ", name);
@@ -396,7 +402,8 @@ int parse_xattr(
             ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
             if (ret != 1) {
                 print_error("fread", ret);
-                return -1;
+                ret = -1;
+                goto cleanup;
             }
             printf("failed with return code %i and errno %i\n", length1, errno_out);
             continue;
@@ -409,14 +416,16 @@ int parse_xattr(
         ret = fread(&length1, sizeof(length1), 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            return -1;
+            ret = -1;
+            goto cleanup;
         }
 
         if (length1 < 0) {
             ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
             if (ret != 1) {
                 print_error("fread", ret);
-                return -1;
+                ret = -1;
+                goto cleanup;
             }
             printf("failed with return code %i and errno %i\n", length1, errno_out);
             continue;
@@ -430,13 +439,16 @@ int parse_xattr(
         if (buff1 == NULL) {
             prev_errno = errno;
             fprintf(stderr, "malloc() failed with errno %i\n", prev_errno);
-            return -1;
+            ret = -1;
+            goto cleanup;
         }
 
         ret = fread(buff1, length1, 1, datafile);
         if (ret != 1) {
             print_error("fread", ret);
-            return -1;
+            ret = -1;
+            free(buff1);
+            goto cleanup;
         }
 
         printf("0x");
@@ -448,9 +460,10 @@ int parse_xattr(
         free(buff1);
     }
 
+    ret = 0;
+cleanup:
     free(buff0);
-
-    return 0;
+    return ret;
 }
 
 int main(
