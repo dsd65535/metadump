@@ -1,0 +1,8 @@
+- add a LICENSE file
+- trigger make on header file changes
+- detect loops (happens on NTFS)
+- provide better argument parsing (help, version, optional flags)
+- provide flags for verbosity and loop detection
+- provide ability to gate metadata (especially the checksum)
+- find a way to make the system structs portable
+- integrate macOS branch
