@@ -51,8 +51,6 @@ Module.symvers
 Mkfile.old
 dkms.conf
 
-metadump
-parse
-draw_tree
-*.metatree
-*.metadata
+# Build output directories
+/bin/
+/build/
