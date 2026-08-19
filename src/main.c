@@ -1,5 +1,3 @@
-#define _GNU_SOURCE
-
 #include "common.h"
 
 #include <stdio.h>
