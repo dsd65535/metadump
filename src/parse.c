@@ -9,7 +9,7 @@
 #include <string.h>
 #include <openssl/evp.h>
 
- int pop_parent(
+static int pop_parent(
     char **full_path,
     char **parent
 ) {
@@ -32,7 +32,7 @@
     return EXIT_SUCCESS;
  }
 
-int find_file(
+static int find_file(
     FILE *treefile,
     char *search_path,
     int *marker
@@ -112,7 +112,7 @@ int find_file(
     return EXIT_SUCCESS;
 }
 
-void check_statx_mask(
+static void check_statx_mask(
     unsigned int *stx_mask,
     int location
 ) {
@@ -123,7 +123,7 @@ void check_statx_mask(
     }
 }
 
-int parse_statx(
+static int parse_statx(
     FILE *datafile
 ) {
     int ret;
@@ -199,7 +199,7 @@ int parse_statx(
     return EXIT_SUCCESS;
 }
 
-int parse_ioctl_and_md5(
+static int parse_ioctl_and_md5(
     FILE *datafile
 ) {
     int ret;
@@ -299,7 +299,7 @@ int parse_ioctl_and_md5(
     return EXIT_SUCCESS;
 }
 
-int parse_xattr(
+static int parse_xattr(
     FILE *datafile
 ) {
     int ret;

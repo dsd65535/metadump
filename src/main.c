@@ -24,7 +24,7 @@ ssize_t length_buff_lgetxattr;
 char *buff_llistxattr;
 char *buff_lgetxattr;
 
-ssize_t llistxattr(
+static ssize_t llistxattr(
     const char *path,
     char *list,
     size_t size
@@ -32,7 +32,7 @@ ssize_t llistxattr(
     return syscall(__NR_llistxattr, path, list, size);
 }
 
-ssize_t lgetxattr(
+static ssize_t lgetxattr(
     const char *path,
     const char *name,
     void *value,
@@ -41,7 +41,7 @@ ssize_t lgetxattr(
     return syscall(__NR_lgetxattr, path, name, value, size);
 }
 
-int dump_statx(
+static int dump_statx(
     const char *filepath,
     FILE *datafile,
     int *datafile_pos
@@ -71,7 +71,7 @@ int dump_statx(
     return EXIT_SUCCESS;
 }
 
-int dump_ioctl_and_md5(
+static int dump_ioctl_and_md5(
     const char *filepath,
     FILE *datafile,
     int *datafile_pos
@@ -185,7 +185,7 @@ int dump_ioctl_and_md5(
     return EXIT_SUCCESS;
 }
 
-int dump_xattr(
+static int dump_xattr(
     const char *filepath,
     FILE *datafile,
     int *datafile_pos
@@ -329,14 +329,14 @@ int dump_xattr(
     return EXIT_SUCCESS;
 }
 
-int dump_dir(
+static int dump_dir(
     const char *filepath,
     FILE *treefile,
     FILE *datafile,
     int *datafile_pos
 );
 
-int dump_file(
+static int dump_file(
     const char *filepath,
     FILE *treefile,
     FILE *datafile,
@@ -379,7 +379,7 @@ int dump_file(
     return EXIT_SUCCESS;
 }
 
-int dump_dir(
+static int dump_dir(
     const char *filepath,
     FILE *treefile,
     FILE *datafile,
