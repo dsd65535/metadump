@@ -191,14 +191,14 @@ static int parse_statx(
 
     printf(" Flags:  \t");
     for (long unsigned int idx = 0; idx < 8 * sizeof(stx.buff.stx_attributes_mask); idx++) {
-        if (stx.buff.stx_attributes_mask & (1 << idx)) {
-            if (stx.buff.stx_attributes & (1 << idx)) {
+        if (stx.buff.stx_attributes_mask & (1ULL << idx)) {
+            if (stx.buff.stx_attributes & (1ULL << idx)) {
                 printf("+");
             } else {
                 printf("-");
             }
         } else {
-            if (stx.buff.stx_attributes & (1 << idx)) {
+            if (stx.buff.stx_attributes & (1ULL << idx)) {
                 printf("X");
             } else {
                 printf(".");
@@ -248,7 +248,7 @@ static int parse_ioctl_and_md5(
     } else {
         printf(" GETFLAGS:\t");
         for (long unsigned int idx = 0; idx < 8 * sizeof(ioc.flags_buff); idx++) {
-            if (ioc.flags_buff & (1 << idx)) {
+            if (ioc.flags_buff & (1ULL << idx)) {
                 printf("+");
             } else {
                 printf("-");
