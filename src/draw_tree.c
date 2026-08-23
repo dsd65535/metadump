@@ -9,7 +9,7 @@ int main(int argc, char *argv[]) {
     FILE *treefile;
 
     int version[3];
-    int marker_or_datafile_pos;
+    unsigned long marker_or_datafile_pos;
     int level;
 
     struct dirent de;

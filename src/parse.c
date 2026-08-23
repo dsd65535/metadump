@@ -47,7 +47,7 @@ static int free_parent(
 static int find_file(
     FILE *treefile,
     char *search_path,
-    int *marker
+    unsigned long *marker
 ) {
     int ret;
     int level;
@@ -467,7 +467,7 @@ int main(
     FILE *datafile;
 
     int version[3];
-    int marker;
+    unsigned long marker;
     bool top_file;
 
     if (argc == 2) {

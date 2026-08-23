@@ -42,7 +42,7 @@ static ssize_t lgetxattr(
 static int dump_statx(
     const char *filepath,
     FILE *datafile,
-    int *datafile_pos
+    unsigned long *datafile_pos
 ) {
     int ret;
 
@@ -72,7 +72,7 @@ static int dump_statx(
 static int dump_ioctl_and_md5(
     const char *filepath,
     FILE *datafile,
-    int *datafile_pos
+    unsigned long *datafile_pos
 ) {
     int ret;
     int open_errno;
@@ -186,7 +186,7 @@ static int dump_ioctl_and_md5(
 static int dump_xattr(
     const char *filepath,
     FILE *datafile,
-    int *datafile_pos
+    unsigned long *datafile_pos
 ) {
     int ret;
     int errno_out;
@@ -331,14 +331,14 @@ static int dump_dir(
     const char *filepath,
     FILE *treefile,
     FILE *datafile,
-    int *datafile_pos
+    unsigned long *datafile_pos
 );
 
 static int dump_file(
     const char *filepath,
     FILE *treefile,
     FILE *datafile,
-    int *datafile_pos,
+    unsigned long *datafile_pos,
     bool top_level
 ) {
     int ret;
@@ -381,7 +381,7 @@ static int dump_dir(
     const char *filepath,
     FILE *treefile,
     FILE *datafile,
-    int *datafile_pos
+    unsigned long *datafile_pos
 ) {
     int ret;
     struct dirent *de;
@@ -450,7 +450,7 @@ int main(int argc, char *argv[]) {
     int ret;
     FILE *treefile;
     FILE *datafile;
-    int datafile_pos = DATA_OFFSET;
+    unsigned long datafile_pos = DATA_OFFSET;
 
     ret = EXIT_FAILURE;
 
