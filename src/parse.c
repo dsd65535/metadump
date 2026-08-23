@@ -218,7 +218,7 @@ static int parse_ioctl_and_md5(
     struct ioctl_data ioc;
 
     char md_value[EVP_MAX_MD_SIZE];
-    int md_len;
+    unsigned int md_len;
 
     ret = fread(&open_errno, sizeof(open_errno), 1, datafile);
     if (ret != 1) {
