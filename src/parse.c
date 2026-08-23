@@ -30,7 +30,19 @@ static int pop_parent(
     }
 
     return EXIT_SUCCESS;
- }
+}
+
+static int free_parent(
+    char **full_path,
+    char **parent
+) {
+    if (*full_path == *parent) {
+        return 1;
+    } else {
+        free(*parent);
+        return 0;
+    }
+}
 
 static int find_file(
     FILE *treefile,
@@ -54,12 +66,12 @@ static int find_file(
         ret = fread(marker, 1, sizeof(*marker), treefile);
         if (ret == 0) {
             fprintf(stderr, "File not found!\n");
-            free(target);
+            free_parent(&search_path, &target);
             return EXIT_FAILURE;
         }
         if (ret != sizeof(*marker)) {
             print_error("fread", ret);
-            free(target);
+            free_parent(&search_path, &target);
             return EXIT_FAILURE;
         }
 
@@ -75,7 +87,7 @@ static int find_file(
         ret = fread(&de, sizeof(de), 1, treefile);
         if (ret != 1) {
             print_error("fread", ret);
-            free(target);
+            free_parent(&search_path, &target);
             return EXIT_FAILURE;
         }
 
@@ -84,16 +96,15 @@ static int find_file(
         }
         if (level < target_level) {
             fprintf(stderr, "File not found!\n");
-            free(target);
+            free_parent(&search_path, &target);
             return EXIT_FAILURE;
         }
 
         ret = strcmp(target, de.d_name);
         if (ret == 0) {
-            if (search_path == target) {
+            if (free_parent(&search_path, &target)) {
                 break;
             }
-            free(target);
             target_level++;
             ret = pop_parent(&search_path, &target);
             if (ret) {
