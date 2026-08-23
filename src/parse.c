@@ -508,7 +508,7 @@ int main(
 
     datafile = top_file ? fopen(argv[1], "rb") : fopen(argv[2], "rb");
     if (datafile == NULL) {
-        fprintf(stderr, "Can't open datafile %s\n", argv[2]);
+        fprintf(stderr, "Can't open datafile %s\n", top_file ? argv[1] : argv[2]);
         return EXIT_FAILURE;
     }
 
