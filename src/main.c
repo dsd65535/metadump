@@ -75,7 +75,7 @@ static int dump_ioctl_and_md5(
     unsigned long *datafile_pos
 ) {
     int ret;
-    int open_errno;
+    int errno_out;
     int fd;
 
     FILE *file;
@@ -83,27 +83,28 @@ static int dump_ioctl_and_md5(
     char buff[MD_BUFF_SIZE];
     ssize_t bytes;
     unsigned char md_value[EVP_MAX_MD_SIZE];
+    int f_error;
     unsigned int md_len;
 
     fd = open(filepath, O_RDONLY | O_NONBLOCK | O_LARGEFILE | O_NOFOLLOW);
 
     if (fd < 0) {
-        open_errno = errno;
-        ret = fwrite(&open_errno, sizeof(open_errno), 1, datafile);
+        errno_out = errno;
+        ret = fwrite(&errno_out, sizeof(errno_out), 1, datafile);
         if (ret != 1) {
             print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;
         }
-        *datafile_pos += sizeof(open_errno);
+        *datafile_pos += sizeof(errno_out);
         return EXIT_SUCCESS;
     }
-    ret = fwrite(&NO_ERROR, sizeof(open_errno), 1, datafile);
+    ret = fwrite(&NO_ERROR, sizeof(errno_out), 1, datafile);
     if (ret != 1) {
         print_error_for_path(filepath, "fwrite", ret);
         close(fd);
         return EXIT_FAILURE;
     }
-    *datafile_pos += sizeof(open_errno);
+    *datafile_pos += sizeof(errno_out);
 
     memset(&ioc, 0x00, sizeof(ioc));
 
@@ -132,6 +133,11 @@ static int dump_ioctl_and_md5(
     }
 
     mdctx = EVP_MD_CTX_new();
+    if (mdctx == NULL) {
+        print_error_no_ret("EVP_MD_CTX_new");
+        fclose(file);
+        return EXIT_FAILURE;
+    }
 
     ret = EVP_DigestInit_ex2(mdctx, EVP_md5(), NULL);
     if (ret != 1) {
@@ -153,6 +159,9 @@ static int dump_ioctl_and_md5(
         bytes = fread(buff, 1, sizeof(buff), file);
     }
 
+    f_error = ferror(file);
+    errno_out = errno;
+
     ret = EVP_DigestFinal_ex(mdctx, md_value, &md_len);
     if (ret != 1) {
         print_error_for_path(filepath, "EVP_DigestFinal_ex", ret);
@@ -160,11 +169,31 @@ static int dump_ioctl_and_md5(
         fclose(file);
         return EXIT_FAILURE;
     }
+    EVP_MD_CTX_free(mdctx);
+
+    ret = fclose(file);
+    if (ret) {
+        print_error_for_path(filepath, "fclose", ret);
+        return EXIT_FAILURE;
+    }
+
+    ret = fwrite(&f_error, sizeof(f_error), 1, datafile);
+    if (ret != 1) {
+        print_error_for_path(filepath, "fwrite", ret);
+        return EXIT_FAILURE;
+    }
+    *datafile_pos += sizeof(f_error);
+
+    ret = fwrite(&errno_out, sizeof(errno_out), 1, datafile);
+    if (ret != 1) {
+        print_error_for_path(filepath, "fwrite", ret);
+        return EXIT_FAILURE;
+    }
+    *datafile_pos += sizeof(errno_out);
 
     ret = fwrite(&md_len, sizeof(md_len), 1, datafile);
     if (ret != 1) {
         print_error_for_path(filepath, "fwrite", ret);
-        fclose(file);
         return EXIT_FAILURE;
     }
     *datafile_pos += sizeof(md_len);
@@ -172,13 +201,9 @@ static int dump_ioctl_and_md5(
     ret = fwrite(md_value, md_len, 1, datafile);
     if (ret != 1) {
         print_error_for_path(filepath, "fwrite", ret);
-        fclose(file);
         return EXIT_FAILURE;
     }
     *datafile_pos += md_len;
-
-    EVP_MD_CTX_free(mdctx);
-    fclose(file);
 
     return EXIT_SUCCESS;
 }

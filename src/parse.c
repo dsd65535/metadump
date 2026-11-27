@@ -214,13 +214,14 @@ static int parse_ioctl_and_md5(
     FILE *datafile
 ) {
     int ret;
-    int open_errno;
+    int errno_out;
     struct ioctl_data ioc;
 
     char md_value[EVP_MAX_MD_SIZE];
+    int f_error;
     unsigned int md_len;
 
-    ret = fread(&open_errno, sizeof(open_errno), 1, datafile);
+    ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
         return EXIT_FAILURE;
@@ -228,8 +229,8 @@ static int parse_ioctl_and_md5(
 
     printf("FS_IOC:\n");
 
-    if (open_errno != NO_ERROR) {
-        printf(" Open Error: %i \n", open_errno);
+    if (errno_out != NO_ERROR) {
+        printf(" Open Error: %i \n", errno_out);
         return EXIT_SUCCESS;
     }
 
@@ -282,6 +283,18 @@ static int parse_ioctl_and_md5(
         printf("  cowextsize:\t%u\n", ioc.xattr_buff.fsx_cowextsize);
     }
 
+    ret = fread(&f_error, sizeof(f_error), 1, datafile);
+    if (ret != 1) {
+        print_error("fread", ret);
+        return EXIT_FAILURE;
+    }
+    ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
+    if (ret != 1) {
+        print_error("fread", ret);
+        return EXIT_FAILURE;
+    }
+    printf("\nFile Error: %i / %i\n", f_error, errno_out);
+
     ret = fread(&md_len, sizeof(md_len), 1, datafile);
     if (ret != 1) {
         print_error("fread", ret);
@@ -298,8 +311,6 @@ static int parse_ioctl_and_md5(
         print_error("fread", ret);
         return EXIT_FAILURE;
     }
-
-    printf("\n");
 
     printf("MD5 Message Digest: ");
     for (char *byte = md_value; byte != md_value + md_len; byte = byte + 1) {

@@ -5,3 +5,5 @@
 - provide ability to gate metadata (especially the checksum)
 - find a way to make the system structs portable
 - integrate macOS branch
+- deal with infinite files, FIFOs, device nodes
+- record symlink targets
