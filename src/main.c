@@ -436,39 +436,44 @@ static int dump_dir(
         ret = fwrite(datafile_pos, sizeof(*datafile_pos), 1, treefile);
         if (ret != 1) {
             print_error_for_path(filepath, "fwrite", ret);
-            return EXIT_FAILURE;
+            ret = EXIT_FAILURE;
+            goto cleanup;
         }
 
         ret = fwrite(de, clamp_reclen(de->d_reclen), 1, treefile);
         if (ret != 1) {
             print_error_for_path(filepath, "fwrite", ret);
-            return EXIT_FAILURE;
+            ret = EXIT_FAILURE;
+            goto cleanup;
         }
 
         fullpath = malloc(strlen(filepath) + strlen(de->d_name) + 2);
         if (fullpath == NULL) {
             print_error_no_ret_for_path(filepath, "malloc");
-            return EXIT_FAILURE;
+            ret = EXIT_FAILURE;
+            goto cleanup;
         }
 
         sprintf(fullpath, "%s/%s", filepath, de->d_name);
         printf("%s\n", fullpath);
         ret = dump_file(fullpath, treefile, datafile, datafile_pos, false);
-        if (ret) {
-            return ret;
-        }
         free(fullpath);
+        if (ret) {
+            goto cleanup;
+        }
     }
-
-    closedir(dr);
 
     ret = fwrite(&MARKER_END, sizeof(MARKER_END), 1, treefile);
     if (ret != 1) {
         print_error_for_path(filepath, "fwrite", ret);
-        return EXIT_FAILURE;
+        ret = EXIT_FAILURE;
+        goto cleanup;
     }
 
-    return EXIT_SUCCESS;
+    ret = EXIT_SUCCESS;
+cleanup:
+    closedir(dr);
+    return ret;
 }
 
 int main(int argc, char *argv[]) {

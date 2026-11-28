@@ -477,7 +477,7 @@ static int parse_xattr(
         free(buff1);
     }
 
-    return EXIT_SUCCESS;
+    ret = EXIT_SUCCESS;
 cleanup:
     free(buff0);
     return ret;
