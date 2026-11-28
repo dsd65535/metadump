@@ -233,6 +233,7 @@ static int parse_ioctl_and_md5(
     char md_value[EVP_MAX_MD_SIZE];
     int f_error;
     unsigned int md_len;
+    size_t bytes;
 
     ret = fread(&errno_out, sizeof(errno_out), 1, datafile);
     if (ret != 1) {
@@ -319,9 +320,9 @@ static int parse_ioctl_and_md5(
         return EXIT_FAILURE;
     }
 
-    ret = fread(md_value, md_len, 1, datafile);
-    if (ret != 1) {
-        print_error("fread", ret);
+    bytes = fread(md_value, 1, md_len, datafile);
+    if (bytes != md_len) {
+        print_error("fread", (int)bytes);
         return EXIT_FAILURE;
     }
 

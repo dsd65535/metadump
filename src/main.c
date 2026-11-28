@@ -81,7 +81,7 @@ static int dump_ioctl_and_md5(
     FILE *file;
     EVP_MD_CTX *mdctx;
     char buff[MD_BUFF_SIZE];
-    ssize_t bytes;
+    size_t bytes;
     unsigned char md_value[EVP_MAX_MD_SIZE];
     int f_error;
     unsigned int md_len;
