@@ -387,11 +387,12 @@ static int parse_xattr(
         return EXIT_SUCCESS;
     }
 
-    buff0 = malloc(length0);
+    buff0 = malloc(length0 + 1);
     if (buff0 == NULL) {
         print_error_no_ret("malloc");
         return EXIT_FAILURE;
     }
+    buff0[length0] = '\0';
 
     ret = fread(buff0, length0, 1, datafile);
     if (ret != 1) {
@@ -402,7 +403,7 @@ static int parse_xattr(
 
     printf("\n");
 
-    for (char *name = buff0; name != buff0 + length0; name = strchr(name, '\0') + 1) {
+    for (char *name = buff0; name < buff0 + length0; name = strchr(name, '\0') + 1) {
         if (name[0] == '\0') {
             continue;
         }
