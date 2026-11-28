@@ -1,5 +1,7 @@
 #include "common.h"
 
+#include <dirent.h>
+
 const int VERSION[] = {0, 4, 0};
 
 const unsigned long MARKER_START = 0;
@@ -80,4 +82,15 @@ void print_error_no_ret_for_path(const char *filepath, const char *func) {
         prev_errno,
         filepath
     );
+}
+
+size_t clamp_reclen(size_t d_reclen) {
+    const size_t sizeof_d_name = sizeof(((struct dirent *)0)->d_name);
+    if (d_reclen < sizeof(struct dirent) - sizeof_d_name) {
+        return sizeof(struct dirent) - sizeof_d_name;
+    }
+    if (d_reclen > sizeof(struct dirent)) {
+        return sizeof(struct dirent);
+    }
+    return d_reclen;
 }

@@ -439,7 +439,7 @@ static int dump_dir(
             return EXIT_FAILURE;
         }
 
-        ret = fwrite(de, sizeof(*de), 1, treefile);
+        ret = fwrite(de, clamp_reclen(de->d_reclen), 1, treefile);
         if (ret != 1) {
             print_error_for_path(filepath, "fwrite", ret);
             return EXIT_FAILURE;

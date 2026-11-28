@@ -54,6 +54,7 @@ static int find_file(
     char *target;
     int target_level;
     struct dirent de;
+    size_t bytes;
 
     target_level = 1;
     ret = pop_parent(&search_path, &target);
@@ -84,9 +85,20 @@ static int find_file(
             continue;
         }
 
-        ret = fread(&de, sizeof(de), 1, treefile);
+        ret = fread(&de, sizeof(de) - sizeof(de.d_name), 1, treefile);
         if (ret != 1) {
             print_error("fread", ret);
+            free_parent(&search_path, &target);
+            return EXIT_FAILURE;
+        }
+        bytes = fread(
+            (char *)&de + sizeof(de) - sizeof(de.d_name),
+            1,
+            clamp_reclen(de.d_reclen) + sizeof(de.d_name) - sizeof(de),
+            treefile
+        );
+        if (bytes != clamp_reclen(de.d_reclen) + sizeof(de.d_name) - sizeof(de)) {
+            print_error("fread", (int)bytes);
             free_parent(&search_path, &target);
             return EXIT_FAILURE;
         }
@@ -100,6 +112,7 @@ static int find_file(
             return EXIT_FAILURE;
         }
 
+        de.d_name[sizeof(de.d_name) - 1] = '\0';
         ret = strcmp(target, de.d_name);
         if (ret == 0) {
             if (free_parent(&search_path, &target)) {

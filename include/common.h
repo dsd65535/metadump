@@ -43,4 +43,6 @@ void print_error_for_path(const char *filepath, const char *func, int ret);
 void print_error_no_ret(const char *func);
 void print_error_no_ret_for_path(const char *filepath, const char *func);
 
+size_t clamp_reclen(size_t d_reclen);
+
 #endif /* METADUMP_COMMON_H */
