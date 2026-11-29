@@ -29,11 +29,12 @@ int main(int argc, char *argv[]) {
     ret = fread(&version, sizeof(version), 1, treefile);
     if (ret != 1) {
         print_error("fread", ret);
-        return EXIT_FAILURE;
+        ret = EXIT_FAILURE;
+        goto cleanup;
     }
     ret = compare_versions(version, VERSION);
     if (ret) {
-        return ret;
+        goto cleanup;
     }
 
     level = 0;
@@ -44,7 +45,8 @@ int main(int argc, char *argv[]) {
         }
         if (ret != sizeof(marker_or_datafile_pos)) {
             print_error("fread", ret);
-            return EXIT_FAILURE;
+            ret = EXIT_FAILURE;
+            goto cleanup;
         }
 
         if (marker_or_datafile_pos == MARKER_START) {
@@ -59,7 +61,8 @@ int main(int argc, char *argv[]) {
         ret = fread(&de, sizeof(de) - sizeof(de.d_name), 1, treefile);
         if (ret != 1) {
             print_error("fread", ret);
-            return EXIT_FAILURE;
+            ret = EXIT_FAILURE;
+            goto cleanup;
         }
         bytes = fread(
             (char *)&de + sizeof(de) - sizeof(de.d_name),
@@ -69,7 +72,8 @@ int main(int argc, char *argv[]) {
         );
         if (bytes != clamp_reclen(de.d_reclen) + sizeof(de.d_name) - sizeof(de)) {
             print_error("fread", (int)bytes);
-            return EXIT_FAILURE;
+            ret = EXIT_FAILURE;
+            goto cleanup;
         }
 
         for (int idx = 0; idx < level; idx++) {
@@ -79,7 +83,8 @@ int main(int argc, char *argv[]) {
         printf("%s\n", de.d_name);
     }
 
+    ret = EXIT_SUCCESS;
+cleanup:
     fclose(treefile);
-
-    return EXIT_SUCCESS;
+    return ret;
 }
