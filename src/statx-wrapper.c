@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 #include "statx-wrapper.h"
 
 ssize_t statx(int dfd, const char *filename, unsigned flags,

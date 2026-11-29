@@ -1,4 +1,3 @@
-- add a LICENSE file
 - detect loops (happens on NTFS)
 - provide better argument parsing (help, version, optional flags)
 - provide flags for verbosity and loop detection

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 #ifndef METADUMP_STATX_WRAPPER_H
 #define METADUMP_STATX_WRAPPER_H
 

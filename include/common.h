@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 #ifndef METADUMP_COMMON_H
 #define METADUMP_COMMON_H
 
