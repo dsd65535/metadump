@@ -427,6 +427,7 @@ static int dump_dir(
         return EXIT_FAILURE;
     }
 
+    errno = 0;
     while ((de = readdir(dr)) != NULL) {
         if (strcmp(de->d_name, ".") == 0) {
             continue;
@@ -463,6 +464,12 @@ static int dump_dir(
         if (ret) {
             goto cleanup;
         }
+        errno = 0;
+    }
+    if (errno) {
+        print_error_no_ret_for_path(filepath, "readdir");
+        ret = EXIT_FAILURE;
+        goto cleanup;
     }
 
     ret = fwrite(&MARKER_END, sizeof(MARKER_END), 1, treefile);
