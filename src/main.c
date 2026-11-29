@@ -532,6 +532,18 @@ int main(int argc, char *argv[]) {
     datafile_pos += sizeof(VERSION);
 
     ret = dump_file(argv[3], treefile, datafile, &datafile_pos, true);
+    if (ret) {
+        goto cleanup2;
+    }
+
+    ret = fwrite(&MARKER_SUCCESS, sizeof(MARKER_SUCCESS), 1, treefile);
+    if (ret != 1) {
+        print_error("fwrite", ret);
+        ret = EXIT_FAILURE;
+        goto cleanup2;
+    }
+
+    ret = EXIT_SUCCESS;
 
 cleanup2:
     free(buff_lgetxattr);

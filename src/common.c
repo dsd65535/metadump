@@ -6,7 +6,8 @@ const int VERSION[] = {0, 4, 0};
 
 const unsigned long MARKER_START = 0;
 const unsigned long MARKER_END = 1;
-const unsigned long DATA_OFFSET = 2;
+const unsigned long MARKER_SUCCESS = 2;
+const unsigned long DATA_OFFSET = 3;
 
 const int NO_ERROR = 0;
 

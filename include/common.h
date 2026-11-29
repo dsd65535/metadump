@@ -14,6 +14,7 @@ extern const int VERSION[3];
 
 extern const unsigned long MARKER_START;
 extern const unsigned long MARKER_END;
+extern const unsigned long MARKER_SUCCESS;
 extern const unsigned long DATA_OFFSET;
 
 extern const int NO_ERROR;

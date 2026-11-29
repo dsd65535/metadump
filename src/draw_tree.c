@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <errno.h>
 #include <dirent.h>
+#include <stdbool.h>
 
 int main(int argc, char *argv[]) {
     int ret;
@@ -11,6 +12,7 @@ int main(int argc, char *argv[]) {
     int version[3];
     unsigned long marker_or_datafile_pos;
     int level;
+    bool done;
 
     struct dirent de;
     size_t bytes;
@@ -38,10 +40,16 @@ int main(int argc, char *argv[]) {
     }
 
     level = 0;
+    done = false;
     for (;;) {
         ret = fread(&marker_or_datafile_pos, 1, sizeof(marker_or_datafile_pos), treefile);
         if (ret == 0) {
             break;
+        }
+        if (done) {
+            fprintf(stderr, "Treefile contains data after success marker.\n");
+            ret = EXIT_FAILURE;
+            goto cleanup;
         }
         if (ret != sizeof(marker_or_datafile_pos)) {
             print_error("fread", ret);
@@ -55,6 +63,10 @@ int main(int argc, char *argv[]) {
         }
         if (marker_or_datafile_pos == MARKER_END) {
             level--;
+            continue;
+        }
+        if (marker_or_datafile_pos == MARKER_SUCCESS) {
+            done = true;
             continue;
         }
 
@@ -84,6 +96,15 @@ int main(int argc, char *argv[]) {
     }
 
     ret = EXIT_SUCCESS;
+    if (!done) {
+        fprintf(stderr, "Treefile does not end with success marker.\n");
+        ret = EXIT_FAILURE;
+    }
+    if (level) {
+        fprintf(stderr, "Treefile ends inside a directory\n");
+        ret = EXIT_FAILURE;
+    }
+
 cleanup:
     fclose(treefile);
     return ret;

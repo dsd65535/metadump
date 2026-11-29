@@ -51,6 +51,7 @@ static int find_file(
 ) {
     int ret;
     int level;
+    bool done;
     char *target;
     int target_level;
     struct dirent de;
@@ -63,10 +64,20 @@ static int find_file(
     }
 
     level = 0;
+    done = false;
     for (;;) {
         ret = fread(marker, 1, sizeof(*marker), treefile);
+        if (done) {
+            fprintf(stderr, "File not found!\n");
+            if (ret) {
+                fprintf(stderr, "Treefile contains data after success marker.\n");
+            }
+            free_parent(&search_path, &target);
+            return EXIT_FAILURE;
+        }
         if (ret == 0) {
             fprintf(stderr, "File not found!\n");
+            fprintf(stderr, "Treefile does not end with success marker.\n");
             free_parent(&search_path, &target);
             return EXIT_FAILURE;
         }
@@ -82,6 +93,10 @@ static int find_file(
         }
         if (*marker == MARKER_END) {
             level--;
+            continue;
+        }
+        if (*marker == MARKER_SUCCESS) {
+            done = true;
             continue;
         }
 
