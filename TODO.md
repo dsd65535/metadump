@@ -11,3 +11,4 @@
     - failed statx (as it used to)
     - failed opendir
     - failed readdir, potentially
+- pass a xattr probe list instead of using xattrmapping
