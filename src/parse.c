@@ -523,7 +523,7 @@ int main(
     if (!top_file) {
         treefile = fopen(argv[1], "rb");
         if (treefile == NULL) {
-            fprintf(stderr, "Can't open treefile %s\n", argv[1]);
+            print_error_no_ret_for_path(argv[1], "fopen");
             return EXIT_FAILURE;
         }
 
@@ -544,12 +544,16 @@ int main(
 
         printf("\n");
 
-        fclose(treefile);
+        ret = fclose(treefile);
+        if (ret) {
+            print_error_for_path(argv[1], "fclose", ret);
+            return EXIT_FAILURE;
+        }
     }
 
     datafile = top_file ? fopen(argv[1], "rb") : fopen(argv[2], "rb");
     if (datafile == NULL) {
-        fprintf(stderr, "Can't open datafile %s\n", top_file ? argv[1] : argv[2]);
+        print_error_no_ret_for_path(top_file ? argv[1] : argv[2], "fopen");
         return EXIT_FAILURE;
     }
 
@@ -590,7 +594,11 @@ int main(
         return ret;
     }
 
-    fclose(datafile);
+    ret = fclose(datafile);
+    if (ret) {
+        print_error_for_path(top_file ? argv[1] : argv[2], "fclose", ret);
+        return EXIT_FAILURE;
+    }
 
     return EXIT_SUCCESS;
 }

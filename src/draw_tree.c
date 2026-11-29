@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
 
     treefile = fopen(argv[1], "rb");
     if (treefile == NULL) {
-        fprintf(stderr, "Can't open treefile %s\n", argv[1]);
+        print_error_no_ret_for_path(argv[1], "fopen");
         return EXIT_FAILURE;
     }
 
@@ -106,6 +106,9 @@ int main(int argc, char *argv[]) {
     }
 
 cleanup:
-    fclose(treefile);
+    if (fclose(treefile)) {
+        print_error_no_ret_for_path(argv[1], "fclose");
+        ret = EXIT_FAILURE;
+    }
     return ret;
 }

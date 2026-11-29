@@ -136,7 +136,9 @@ static int dump_ioctl_and_md5(
     mdctx = EVP_MD_CTX_new();
     if (mdctx == NULL) {
         print_error_no_ret("EVP_MD_CTX_new");
-        fclose(file);
+        if (fclose(file)) {
+            print_error_no_ret_for_path(filepath, "fclose");
+        }
         return EXIT_FAILURE;
     }
 
@@ -144,7 +146,9 @@ static int dump_ioctl_and_md5(
     if (ret != 1) {
         print_error_for_path(filepath, "EVP_DigestInit_ex2", ret);
         EVP_MD_CTX_free(mdctx);
-        fclose(file);
+        if (fclose(file)) {
+            print_error_no_ret_for_path(filepath, "fclose");
+        }
         return EXIT_FAILURE;
     }
 
@@ -154,7 +158,9 @@ static int dump_ioctl_and_md5(
         if (ret != 1) {
             print_error_for_path(filepath, "EVP_DigestUpdate", ret);
             EVP_MD_CTX_free(mdctx);
-            fclose(file);
+            if (fclose(file)) {
+                print_error_no_ret_for_path(filepath, "fclose");
+            }
             return EXIT_FAILURE;
         }
         bytes = fread(buff, 1, sizeof(buff), file);
@@ -167,7 +173,9 @@ static int dump_ioctl_and_md5(
     if (ret != 1) {
         print_error_for_path(filepath, "EVP_DigestFinal_ex", ret);
         EVP_MD_CTX_free(mdctx);
-        fclose(file);
+        if (fclose(file)) {
+            print_error_no_ret_for_path(filepath, "fclose");
+        }
         return EXIT_FAILURE;
     }
     EVP_MD_CTX_free(mdctx);
@@ -500,13 +508,13 @@ int main(int argc, char *argv[]) {
 
     treefile = fopen(argv[1], "wb");
     if (treefile == NULL) {
-        print_error_no_ret("fopen");
+        print_error_no_ret_for_path(argv[1], "fopen");
         goto cleanup0;
     }
 
     datafile = fopen(argv[2], "wb");
     if (datafile == NULL) {
-        print_error_no_ret("fopen");
+        print_error_no_ret_for_path(argv[2], "fopen");
         goto cleanup1;
     }
 
@@ -548,9 +556,15 @@ int main(int argc, char *argv[]) {
 cleanup2:
     free(buff_lgetxattr);
     free(buff_llistxattr);
-    fclose(datafile);
+    if (fclose(datafile)) {
+        print_error_no_ret_for_path(argv[2], "fclose");
+        ret = EXIT_FAILURE;
+    }
 cleanup1:
-    fclose(treefile);
+    if (fclose(treefile)) {
+        print_error_no_ret_for_path(argv[1], "fclose");
+        ret = EXIT_FAILURE;
+    }
 cleanup0:
     return ret;
 }
