@@ -7,3 +7,7 @@
 - integrate macOS branch
 - deal with infinite files, FIFOs, device nodes
 - record symlink targets
+- add flag(s) to log but continue over:
+    - failed statx (as it used to)
+    - failed opendir
+    - failed readdir, potentially

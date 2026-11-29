@@ -57,6 +57,7 @@ static int dump_statx(
     stx._errno = errno;
     if (stx.ret) {
         print_error_for_path(filepath, "statx", stx.ret);
+        return EXIT_FAILURE;
     }
 
     ret = fwrite(&stx, sizeof(stx), 1, datafile);
@@ -383,7 +384,8 @@ static int dump_file(
         return ret;
     }
 
-    if (!stx.ret && S_ISDIR(stx.buff.stx_mode)) {
+    // if stx.ret, check d_type from readdir instead (fail if toplevel)
+    if (S_ISDIR(stx.buff.stx_mode)) {
         if (top_level) {
             dev_major = stx.buff.stx_dev_major;
             dev_minor = stx.buff.stx_dev_minor;
