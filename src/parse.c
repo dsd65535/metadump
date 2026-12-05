@@ -16,7 +16,7 @@ static int pop_parent(
 ) {
     char *slash_ptr;
 
-    slash_ptr = strpbrk(*full_path, "/");
+    slash_ptr = strchr(*full_path, '/');
     if (slash_ptr == NULL) {
         *parent = *full_path;
     } else {

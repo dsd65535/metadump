@@ -12,7 +12,7 @@ const unsigned long DATA_OFFSET = 3;
 
 const int NO_ERROR = 0;
 
-int compare_versions(int data_version[], const int parser_version[]) {
+int compare_versions(const int data_version[], const int parser_version[]) {
     // Assume both versions consist of 3 integers
 
     if (data_version[0] != parser_version[0]) {

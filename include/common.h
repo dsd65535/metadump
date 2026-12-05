@@ -38,7 +38,7 @@ struct ioctl_data {
     struct fsxattr xattr_buff;
 };
 
-int compare_versions(int data_version[], const int parser_version[]);
+int compare_versions(const int data_version[], const int parser_version[]);
 
 void print_error(const char *func, int ret);
 void print_error_for_path(const char *filepath, const char *func, int ret);
