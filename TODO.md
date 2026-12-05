@@ -1,0 +1,13 @@
+- detect loops (happens on NTFS)
+- provide better argument parsing (help, version, optional flags)
+- provide flags for verbosity and loop detection
+- provide ability to gate metadata (especially the checksum)
+- find a way to make the system structs portable
+- integrate macOS branch
+- deal with infinite files, FIFOs, device nodes
+- record symlink targets
+- add flag(s) to log but continue over:
+    - failed statx (as it used to)
+    - failed opendir
+    - failed readdir, potentially
+- pass a xattr probe list instead of using xattrmapping

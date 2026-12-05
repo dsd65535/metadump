@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 #ifndef METADUMP_COMMON_H
 #define METADUMP_COMMON_H
 
@@ -12,9 +13,10 @@
 
 extern const int VERSION[3];
 
-extern const int MARKER_START;
-extern const int MARKER_END;
-extern const int DATA_OFFSET;
+extern const unsigned long MARKER_START;
+extern const unsigned long MARKER_END;
+extern const unsigned long MARKER_SUCCESS;
+extern const unsigned long DATA_OFFSET;
 
 extern const int NO_ERROR;
 
@@ -36,8 +38,13 @@ struct ioctl_data {
     struct fsxattr xattr_buff;
 };
 
-int compare_versions(int data_version[], const int parser_version[]);
+int compare_versions(const int data_version[], const int parser_version[]);
 
-int update_buff(int new_length, int *old_length, char **buff);
+void print_error(const char *func, int ret);
+void print_error_for_path(const char *filepath, const char *func, int ret);
+void print_error_no_ret(const char *func);
+void print_error_no_ret_for_path(const char *filepath, const char *func);
+
+size_t clamp_reclen(size_t d_reclen);
 
 #endif /* METADUMP_COMMON_H */

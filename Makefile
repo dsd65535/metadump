@@ -1,34 +1,49 @@
+SRC_DIR     := src
+BUILD_DIR   := build
+INCLUDE_DIR := include
+BIN_DIR     := bin
+
 .SUFFIXES:
 
 .PHONY: all clean
 
-LDLIBS += -lcrypto
+PROJECT_CPPFLAGS := -I$(INCLUDE_DIR) -D_GNU_SOURCE -MMD -MP
+PROJECT_CFLAGS   := -std=c17
 
-all: metadump parse draw_tree
+WARNINGS := -Wall -Wextra -Wpedantic \
+        -Wshadow -Wformat=2 -Wstrict-prototypes -Wmissing-prototypes \
+        -Wold-style-definition -Wwrite-strings -Wcast-qual -Wundef \
+        -Wvla -Wpointer-arith
 
-metadump: main.o common.o statx-wrapper.o
-	$(CC) $(LDFLAGS) $^ $(LOADLIBES) $(LDLIBS) -o $@
+CFLAGS ?= -O2 -g
 
-main.o: main.c
-	$(CC) -c $(CPPFLAGS) $(CFLAGS) $^ -o $@
+OBJS_metadump  := main.o common.o statx-wrapper.o
+OBJS_parse     := parse.o common.o
+OBJS_draw_tree := draw_tree.o common.o
 
-statx-wrapper.o: statx-wrapper.c
-	$(CC) -c $(CPPFLAGS) $(CFLAGS) $^ -o $@
+BINS := metadump parse draw_tree
+OBJS := $(sort $(OBJS_metadump) $(OBJS_parse) $(OBJS_draw_tree))
 
-parse: parse.o common.o
-	$(CC) $(LDFLAGS) $^ $(LOADLIBES) $(LDLIBS) -o $@
+$(BIN_DIR)/metadump: LDLIBS += -lcrypto
 
-parse.o: parse.c
-	$(CC) -c $(CPPFLAGS) $(CFLAGS) $^ -o $@
+all: $(addprefix $(BIN_DIR)/,$(BINS))
 
-draw_tree: draw_tree.o common.o
-	$(CC) $(LDFLAGS) $^ $(LOADLIBES) $(LDLIBS) -o $@
+$(addprefix $(BIN_DIR)/,$(BINS)): | $(BIN_DIR)
+	$(CC) $(CFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-draw_tree.o: draw_tree.c
-	$(CC) -c $(CPPFLAGS) $(CFLAGS) $^ -o $@
+$(BIN_DIR)/metadump:  $(addprefix $(BUILD_DIR)/,$(OBJS_metadump))
+$(BIN_DIR)/parse:     $(addprefix $(BUILD_DIR)/,$(OBJS_parse))
+$(BIN_DIR)/draw_tree: $(addprefix $(BUILD_DIR)/,$(OBJS_draw_tree))
 
-common.o: common.c
-	$(CC) -c $(CPPFLAGS) $(CFLAGS) $^ -o $@
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+	$(CC) $(PROJECT_CPPFLAGS) $(CPPFLAGS) $(WARNINGS) $(PROJECT_CFLAGS) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR) $(BIN_DIR):
+	mkdir -p $@
 
 clean:
-	rm -f *.o metadump parse draw_tree
+	rm -rf $(BUILD_DIR) $(BIN_DIR)
+
+.DELETE_ON_ERROR:
+
+-include $(wildcard $(BUILD_DIR)/*.d)
