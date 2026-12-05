@@ -10,7 +10,10 @@ BIN_DIR     := bin
 PROJECT_CPPFLAGS := -I$(INCLUDE_DIR) -D_GNU_SOURCE -MMD -MP
 PROJECT_CFLAGS   := -std=c17
 
-WARNINGS := -Wall -Wextra -Wpedantic
+WARNINGS := -Wall -Wextra -Wpedantic \
+        -Wshadow -Wformat=2 -Wstrict-prototypes -Wmissing-prototypes \
+        -Wold-style-definition -Wwrite-strings -Wcast-qual -Wundef \
+        -Wvla -Wpointer-arith
 
 CFLAGS ?= -O2 -g
 
