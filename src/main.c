@@ -48,6 +48,7 @@ static int dump_statx(
     int ret;
 
     memset(&stx, 0x00, sizeof(stx));
+    errno = 0;
     stx.ret = statx(
         AT_FDCWD,
         filepath,
@@ -110,12 +111,15 @@ static int dump_ioctl_and_md5(
 
     memset(&ioc, 0x00, sizeof(ioc));
 
+    errno = 0;
     ioc.flags_ret = ioctl(fd, FS_IOC_GETFLAGS, &ioc.flags_buff);
     ioc.flags_errno = errno;
 
+    errno = 0;
     ioc.version_ret = ioctl(fd, FS_IOC_GETVERSION, &ioc.version_buff);
     ioc.version_errno = errno;
 
+    errno = 0;
     ioc.xattr_ret = ioctl(fd, FS_IOC_FSGETXATTR, &ioc.xattr_buff);
     ioc.xattr_errno = errno;
 
@@ -153,6 +157,7 @@ static int dump_ioctl_and_md5(
         return EXIT_FAILURE;
     }
 
+    errno = 0;
     bytes = fread(buff, 1, sizeof(buff), file);
     while (bytes > 0) {
         ret = EVP_DigestUpdate(mdctx, buff, bytes);
@@ -230,6 +235,7 @@ static int dump_xattr(
     char *buff_tmp;
 
     length_llistxattr = llistxattr(filepath, NULL, 0);
+    errno_out = errno;
 
     ret = fwrite(&length_llistxattr, sizeof(length_llistxattr), 1, datafile);
     if (ret != 1) {
@@ -239,7 +245,6 @@ static int dump_xattr(
     *datafile_pos += sizeof(length_llistxattr);
 
     if (length_llistxattr < 0) {
-        errno_out = errno;
         ret = fwrite(&errno_out, sizeof(errno_out), 1, datafile);
         if (ret != 1) {
             print_error_for_path(filepath, "fwrite", ret);
@@ -263,6 +268,7 @@ static int dump_xattr(
     }
 
     length_llistxattr = llistxattr(filepath, buff_llistxattr, length_llistxattr);
+    errno_out = errno;
 
     ret = fwrite(&length_llistxattr, sizeof(length_llistxattr), 1, datafile);
     if (ret != 1) {
@@ -272,7 +278,6 @@ static int dump_xattr(
     *datafile_pos += sizeof(length_llistxattr);
 
     if (length_llistxattr < 0) {
-        errno_out = errno;
         ret = fwrite(&errno_out, sizeof(errno_out), 1, datafile);
         if (ret != 1) {
             print_error_for_path(filepath, "fwrite", ret);
@@ -297,6 +302,7 @@ static int dump_xattr(
         }
 
         length_lgetxattr = lgetxattr(filepath, name, NULL, 0);
+        errno_out = errno;
 
         ret = fwrite(&length_lgetxattr, sizeof(length_lgetxattr), 1, datafile);
         if (ret != 1) {
@@ -306,7 +312,6 @@ static int dump_xattr(
         *datafile_pos += sizeof(length_lgetxattr);
 
         if (length_lgetxattr < 0) {
-            errno_out = errno;
             ret = fwrite(&errno_out, sizeof(errno_out), 1, datafile);
             if (ret != 1) {
                 print_error_for_path(filepath, "fwrite", ret);
@@ -330,6 +335,7 @@ static int dump_xattr(
         }
 
         length_lgetxattr = lgetxattr(filepath, name, buff_lgetxattr, length_lgetxattr);
+        errno_out = errno;
 
         ret = fwrite(&length_lgetxattr, sizeof(length_lgetxattr), 1, datafile);
         if (ret != 1) {
@@ -339,7 +345,6 @@ static int dump_xattr(
         *datafile_pos += sizeof(length_lgetxattr);
 
         if (length_lgetxattr < 0) {
-            errno_out = errno;
             ret = fwrite(&errno_out, sizeof(errno_out), 1, datafile);
             if (ret != 1) {
                 print_error_for_path(filepath, "fwrite", ret);
