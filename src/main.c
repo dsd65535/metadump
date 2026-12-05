@@ -133,14 +133,14 @@ static int dump_ioctl_and_md5(
 
     file = fdopen(fd, "r");
     if (file == NULL) {
-        print_error_no_ret("fdopen");
+        print_error_no_ret_for_path(filepath, "fdopen");
         close(fd);
         return EXIT_FAILURE;
     }
 
     mdctx = EVP_MD_CTX_new();
     if (mdctx == NULL) {
-        print_error_no_ret("EVP_MD_CTX_new");
+        print_error_no_ret_for_path(filepath, "EVP_MD_CTX_new");
         if (fclose(file)) {
             print_error_no_ret_for_path(filepath, "fclose");
         }
