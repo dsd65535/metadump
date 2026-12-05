@@ -13,6 +13,7 @@
 #include <sys/ioctl.h>
 #include <sys/syscall.h>
 #include <openssl/evp.h>
+#include <openssl/err.h>
 
 unsigned int dev_major;
 unsigned int dev_minor;
@@ -38,6 +39,16 @@ static ssize_t lgetxattr(
     size_t size
 ) {
     return syscall(__NR_lgetxattr, path, name, value, size);
+}
+
+static void print_openssl_error_for_path(const char *filepath, const char *func) {
+    fprintf(
+        stderr,
+        "%s() failed for %s\n",
+        func,
+        filepath
+    );
+    ERR_print_errors_fp(stderr);
 }
 
 static int dump_statx(
@@ -140,7 +151,7 @@ static int dump_ioctl_and_md5(
 
     mdctx = EVP_MD_CTX_new();
     if (mdctx == NULL) {
-        print_error_no_ret_for_path(filepath, "EVP_MD_CTX_new");
+        print_openssl_error_for_path(filepath, "EVP_MD_CTX_new");
         if (fclose(file)) {
             print_error_no_ret_for_path(filepath, "fclose");
         }
@@ -149,7 +160,7 @@ static int dump_ioctl_and_md5(
 
     ret = EVP_DigestInit_ex2(mdctx, EVP_md5(), NULL);
     if (ret != 1) {
-        print_error_for_path(filepath, "EVP_DigestInit_ex2", ret);
+        print_openssl_error_for_path(filepath, "EVP_DigestInit_ex2");
         EVP_MD_CTX_free(mdctx);
         if (fclose(file)) {
             print_error_no_ret_for_path(filepath, "fclose");
@@ -162,7 +173,7 @@ static int dump_ioctl_and_md5(
     while (bytes > 0) {
         ret = EVP_DigestUpdate(mdctx, buff, bytes);
         if (ret != 1) {
-            print_error_for_path(filepath, "EVP_DigestUpdate", ret);
+            print_openssl_error_for_path(filepath, "EVP_DigestUpdate");
             EVP_MD_CTX_free(mdctx);
             if (fclose(file)) {
                 print_error_no_ret_for_path(filepath, "fclose");
@@ -177,7 +188,7 @@ static int dump_ioctl_and_md5(
 
     ret = EVP_DigestFinal_ex(mdctx, md_value, &md_len);
     if (ret != 1) {
-        print_error_for_path(filepath, "EVP_DigestFinal_ex", ret);
+        print_openssl_error_for_path(filepath, "EVP_DigestFinal_ex");
         EVP_MD_CTX_free(mdctx);
         if (fclose(file)) {
             print_error_no_ret_for_path(filepath, "fclose");
